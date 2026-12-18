@@ -1,100 +1,95 @@
+"""MusicDNA home and navigation."""
+from math import pi, sin
+
 import streamlit as st
 
 st.set_page_config(
     page_title="MusicDNA",
     page_icon="🎵",
     layout="wide",
-    initial_sidebar_state="expanded")
+    initial_sidebar_state="expanded",
+)
 
 
-# Sidebar
+def helix():
+    """Decorative illustration for the home page."""
+    lines = []
+    dots = []
+    for i in range(65):
+        x = 12 + i * 7
+        wave = 77 * sin(i * pi / 20 - 0.3)
+        for y, color in [(104 + wave, "#b9a2ff"), (104 - wave, "#6de0d4")]:
+            dots.append(f'<circle cx="{x}" cy="{y:.1f}" r="2.8" fill="{color}"/>')
+        lines.append(f'<path d="M{x} {104-wave:.1f} V{104+wave:.1f}"/>')
+    return (
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 472 208">'
+        '<g stroke="#a78bfa" stroke-width="2.4" stroke-opacity=".43">'
+        + "".join(lines) + "</g>" + "".join(dots) + "</svg>"
+    )
+
+
+def home():
+    st.html("""
+    <style>
+    .st-key-intro {
+        padding: clamp(1.2rem, 2.5vw, 2.5rem);
+        background: radial-gradient(ellipse at 89% 40%, #8b5cf627, transparent 64%);
+    }
+    </style>
+    """)
+    with st.container(border=True, key="intro"):
+        copy, illustration = st.columns([1.2, 1], vertical_alignment="center", gap="large")
+        with copy:
+            st.caption("MUSICDNA   /   APPLE MUSIC")
+            st.title("Discover your Music\u00a0DNA")
+            st.write(
+                "See which artists and genres shape your playlist. "
+                "Find more songs by those artists, including collaborations you may have missed."
+            )
+            if st.button("Analyze my playlist", type="primary", icon=":material/arrow_forward:",
+                         icon_position="right"):
+                st.switch_page(playlist)
+        illustration.image(helix(), width="stretch", alt="Two strands of a musical helix")
+
+    st.subheader("Inside Playlist DNA")
+    overview, discovery = st.columns(2)
+    with overview:
+        st.markdown("**Explore your playlist**")
+        st.write(
+            "Paste a public Apple Music link to see your top artists, genre balance "
+            "and release years. Export the track list as a CSV."
+        )
+    with discovery:
+        st.markdown("**You Might Also Like**")
+        st.write(
+            "Open the recommendations tab for up to ten picks. MusicDNA matches "
+            "artist credits and song titles against a local MusicBrainz catalog."
+        )
+    st.divider()
+    with st.expander("Audio model benchmark · FMA Small"):
+        st.write(
+            "The audio experiment uses PCA and cosine similarity on FMA Small. "
+            "The playlist suggestions above use MusicBrainz metadata."
+        )
+        with st.grid(4, min_column_width=135):
+            st.metric("FMA tracks", "8,000")
+            st.metric("Audio features", "518")
+            st.metric("Genres", "8")
+            st.metric("Lift over random", "2.48×")
+        st.caption(
+            "On 800 test queries, 31.0% of the top ten neighbors shared the query genre, "
+            "compared with a 12.5% random baseline. This measures genre agreement."
+        )
+
+
+playlist = st.Page("pages/1_Playlist_DNA.py", title="Playlist DNA", icon=":material/queue_music:")
+page = st.navigation([
+    st.Page(home, title="Home", icon=":material/home:", default=True),
+    playlist,
+])
 with st.sidebar:
-    st.title("🎵 MusicDNA")
-    st.caption("Music Intelligence Platform")
-    st.divider()
+    st.subheader("MusicDNA")
+    st.caption("By Dylan Nguyen")
+    st.link_button("GitHub repository", "https://github.com/dylannguyen2006/music-dna-analysis")
 
-    st.markdown("**Version:** 1.0.0")
-    st.markdown("**Developer:** Dylan Nguyen")
-    st.markdown("**Dataset:** FMA Small")
-
-    st.divider()
-
-    st.markdown(
-        "[GitHub Repository]"
-        "(https://github.com/dylannguyen2006/music-dna-analysis)")
-
-
-# Hero section
-st.caption("MUSIC INTELLIGENCE PLATFORM")
-
-st.title("Discover Your Music DNA.")
-
-st.subheader(
-    "Understand your taste. Explore your sound. "
-    "Discover new music.")
-
-st.write(
-    "MusicDNA is a data science and machine learning "
-    "platform designed to explore music preferences, "
-    "analyze acoustic characteristics, and discover "
-    "similar tracks through audio-based recommendations.")
-
-st.divider()
-
-
-# Project metrics
-col1, col2, col3, col4 = st.columns(4)
-
-col1.metric("Music Tracks", "8,000")
-col2.metric("Audio Features", "518")
-col3.metric("Music Genres", "8")
-col4.metric("Lift Over Random", "2.48x")
-
-st.caption(
-    "Recommendation lift is based on test Precision@10 "
-    "using genre matching as a relevance proxy.")
-st.divider()
-
-# Feature overview
-st.header("Explore MusicDNA")
-col1, col2 = st.columns(2)
-
-with col1:
-    with st.container(border=True):
-        st.subheader("🧬 Playlist DNA")
-        st.write(
-            "Analyze your playlist's genre distribution, "
-            "favorite artists, musical diversity, "
-            "and release trends.")
-
-    with st.container(border=True):
-        st.subheader("🎧 Music Discovery")
-        st.write(
-            "Discover acoustically similar tracks "
-            "using PCA and cosine similarity.")
-
-with col2:
-    with st.container(border=True):
-        st.subheader("🎶 Audio DNA")
-        st.write(
-            "Explore acoustic characteristics and "
-            "machine learning-based music clusters.")
-
-    with st.container(border=True):
-        st.subheader("📊 Model Insights")
-        st.write(
-            "Explore model performance, dimensionality "
-            "reduction, clustering, and evaluation.")
-
-
-# Dataset transparency
-st.divider()
-
-st.info(
-    "Audio analysis and recommendations currently "
-    "operate on the FMA Small dataset.")
-
-
-# Footer
-st.caption("Developed by Dylan Nguyen | "
-"Data Science & Machine Learning | MusicDNA v1.0.0")
+page.run()
