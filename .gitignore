@@ -231,3 +231,6 @@ models/*.joblib
 models/*.pkl
 models/*.npy
 models/*.npz
+
+# Windows download metadata
+*:Zone.Identifier
