@@ -88,9 +88,12 @@ TAGS = (
         r"^(?:live|live version|live recording|en vivo)$|^live (?:at|from|in|on)\b"
         r"|\btour (?:19|20)\d\d\b|\bconcert version\b"
     )),
+    # Only inspect suffixes here. A remixer's name can precede "radio edit".
+    ("radio edit", re.compile(r"(?:^|\s)radio[ -]edit(?: version| mix)?$")),
+    ("dubstep edit", re.compile(r"(?:^|\s)dubstep[ -]edit$")),
+    ("instrumental", re.compile(r"^(?:inst\.?|instrumental)(?: ver(?:sion)?\.?| mix)?$")),
     ("alternate", re.compile(
-        r"^(?:instrumental|karaoke|acoustic|demo|unplugged|a cappella|radio edit)"
-        r"(?: version| mix)?$"
+        r"^(?:karaoke|acoustic|demo|unplugged|a cappella)(?: version| mix)?$"
     )),
     ("mix", re.compile(r"\bmix$")),
 )

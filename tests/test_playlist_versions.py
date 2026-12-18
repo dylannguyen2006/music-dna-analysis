@@ -62,6 +62,32 @@ class TestPlaylistVersions(unittest.TestCase):
         self.assertEqual(rank(["Remember Me (SlimV Mix)", "Other"], limit=1)[0], ["Other"])
         self.assertEqual(rank(["Remember Me (SlimV Mix)"], known="Remember Me - Sky Tour 2019")[0], [])
 
+    def test_named_radio_edit(self):
+        for track in ("California Gurls (MSTRKRFT radio edit)",
+                      "California Gurls [RADIO EDIT]", "California Gurls - DJ Radio Edit"):
+            self.assertEqual(version_hint(track), ("california gurls", "radio edit"))
+
+    def test_instrumental_abbreviations(self):
+        for track in ("Gone (inst.)", "Gone [INST]", "Gone - Inst. Ver.", "Gone (Instrumental)"):
+            self.assertEqual(version_hint(track), ("gone", "instrumental"))
+
+    def test_prefer_unmarked_versions_but_keep_fallback(self):
+        for base, edit in [("California Gurls", "California Gurls (MSTRKRFT radio edit)"),
+                           ("Gone", "Gone (inst.)")]:
+            with self.subTest(edit=edit):
+                self.assertEqual(rank([edit, base])[0], [base])
+                self.assertEqual(rank([edit], known=base)[0], [])
+                self.assertEqual(rank([base], known=edit)[0], [])
+                self.assertEqual(rank([edit, base], policy="any", limit=1)[0], [edit])
+                picks, stats = rank([edit])
+                self.assertEqual(picks, [edit])
+                self.assertEqual(stats["tagged_picks"], 1)
+
+    def test_unmarked_titles_keep_their_identity(self):
+        for title in ["Radio Edit", "Inst.", "Instinct", "Song (Instinct)",
+                      "50/50", "Tears / I Just Might / bye"]:
+            self.assertEqual(version_hint(title), (title_key(title), ""))
+
     def test_original_mix(self):
         self.assertEqual(version_hint("Tự Sự (Original Mix)"), ("tự sự", ""))
         self.assertEqual(version_hint("Into the Mix"), ("into the mix", ""))
