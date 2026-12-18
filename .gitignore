@@ -225,3 +225,9 @@ __marimo__/
 # Raw data
 data/raw/
 data/processed/
+
+# Generated machine learning artifacts
+models/*.joblib
+models/*.pkl
+models/*.npy
+models/*.npz
